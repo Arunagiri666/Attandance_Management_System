@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Class Details - Attendance System</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                Attendance System - Teacher
+            </a>
+            <div class="d-flex gap-3">
+                <a th:href="@{/teacher/dashboard}" class="btn btn-outline-light">
+                    ← Back to Dashboard
+                </a>
+                <form th:action="@{/logout}" method="post" class="d-flex">
+                    <button class="btn btn-outline-light" type="submit">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5 fade-in">
+        <!-- Page Header with Export Buttons -->
+        <div class="page-header">
+            <div class="d-flex justify-content-between align-items-center flex-wrap" style="gap: var(--space-4);">
+                <div>
+                    <h1 class="page-title" th:text="${class.name}" style="margin-bottom: var(--space-2);">
+                        Class Name
+                    </h1>
+                    <p style="color: var(--color-gray-600); margin: 0;">
+                        📅 Marking attendance for <strong th:text="${today}">Today</strong>
+                    </p>
+                </div>
+                <div class="d-flex gap-3">
+                    <a th:href="@{/export/pdf(classId=${class.id})}" class="btn btn-danger"
+                        style="display: flex; align-items: center; gap: var(--space-2);">
+                        📄 Export PDF
+                    </a>
+                    <a th:href="@{/export/word(classId=${class.id})}" class="btn btn-primary"
+                        style="display: flex; align-items: center; gap: var(--space-2);">
+                        📝 Export Word
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Marking Section -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        ✅ Mark Student Attendance
+                    </div>
+                    <div class="card-body p-0">
+                        <div style="overflow-x: auto;">
+                            <table class="table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 60%;">Student Name</th>
+                                        <th style="width: 40%; text-align: center;">Mark Attendance</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="student : ${class.students}">
+                                        <td>
+                                            <div style="display: flex; align-items: center;">
+                                                <span class="student-avatar"
+                                                    th:text="${#strings.substring(student.name, 0, 1)}">
+                                                    S
+                                                </span>
+                                                <div>
+                                                    <div style="font-weight: 600; color: var(--color-gray-900);"
+                                                        th:text="${student.name}">
+                                                        Student Name
+                                                    </div>
+                                                    <div style="font-size: var(--text-sm); color: var(--color-gray-500);"
+                                                        th:text="${student.email}">
+                                                        student@example.com
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <form th:action="@{/teacher/attendance/mark}" method="post"
+                                                class="d-flex gap-3 justify-content-center">
+                                                <input type="hidden" name="classId" th:value="${class.id}">
+                                                <input type="hidden" name="studentId" th:value="${student.id}">
+
+                                                <button type="submit" name="status" value="PRESENT"
+                                                    class="btn btn-success" style="min-width: 100px;">
+                                                    ✓ Present
+                                                </button>
+
+                                                <button type="submit" name="status" value="ABSENT"
+                                                    class="btn btn-danger" style="min-width: 100px;">
+                                                    ✗ Absent
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(class.students)}">
+                                        <td colspan="2"
+                                            style="text-align: center; padding: var(--space-8); color: var(--color-gray-500);">
+                                            <div style="font-size: var(--text-3xl); margin-bottom: var(--space-3);">🎓
+                                            </div>
+                                            <p style="margin: 0;">No students enrolled in this class yet.</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Stats (Optional Enhancement) -->
+        <div class="row mt-5">
+            <div class="col-md-4">
+                <div class="stats-card">
+                    <div class="stats-number" th:text="${#lists.size(class.students)}">0</div>
+                    <div class="stats-label">Total Students</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stats-card">
+                    <div class="stats-number">📚</div>
+                    <div class="stats-label" th:text="${class.name}">Class Name</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stats-card">
+                    <div class="stats-number">📅</div>
+                    <div class="stats-label" th:text="${today}">Today's Date</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="height: var(--space-16);"></div>
+</body>
+
+</html>
